@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub - Игровая библиотека и агрегатор</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🎮 GameHub</h1>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link active">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="library.html" class="nav-link">Моя библиотека</a>
+                <a href="auth.html" class="nav-link" id="authLink">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Главный баннер -->
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h2>Добро пожаловать в GameHub</h2>
+                <p class="hero-text">
+                    Твоя личная игровая библиотека и агрегатор лучших цен на игры
+                </p>
+                <div class="hero-buttons">
+                    <a href="catalog.html" class="btn btn-primary">Смотреть каталог</a>
+                    <a href="auth.html" class="btn btn-secondary">Создать аккаунт</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Преимущества -->
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">Почему GameHub?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h3>Личная библиотека</h3>
+                        <p>Собирай все свои игры в одном месте, где бы ты их ни купил</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💰</div>
+                        <h3>Лучшие цены</h3>
+                        <p>Ссылки на GGSell, Playerok и другие площадки с выгодными предложениями</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⭐</div>
+                        <h3>Вишлист</h3>
+                        <p>Отслеживай игры, которые хочешь купить, и не пропусти скидки</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Популярные игры -->
+        <section class="popular-games">
+            <div class="container">
+                <h2 class="section-title">Популярные игры</h2>
+                <div class="games-grid" id="popularGamesGrid">
+                    <!-- Сюда JS подгрузит игры -->
+                    <div class="loading">Загрузка игр...</div>
+                </div>
+                <div class="center-button">
+                    <a href="catalog.html" class="btn btn-primary">Смотреть все игры</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 GameHub. Курсовая работа.</p>
+        </div>
+    </footer>
+
+    <!-- Подключение скриптов -->
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="index.js"></script>
+</body>
+</html>

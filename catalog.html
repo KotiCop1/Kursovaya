@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог игр - GameHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🎮 GameHub</h1>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link active">Каталог</a>
+                <a href="library.html" class="nav-link">Моя библиотека</a>
+                <a href="auth.html" class="nav-link" id="authLink">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="catalog-section">
+            <div class="container">
+                <h2 class="section-title">Каталог игр</h2>
+                
+
+                <!-- Поиск и фильтры -->
+                <div class="catalog-controls">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию...">
+                    <select id="genreFilter" class="filter-select">
+                        <option value="all">Все жанры</option>
+                        <option value="action">Экшен</option>
+                        <option value="rpg">RPG</option>
+                        <option value="strategy">Стратегия</option>
+                        <option value="indie">Инди</option>
+                    </select>
+                    <select id="priceFilter" class="filter-select">
+                        <option value="all">Любая цена</option>
+                        <option value="low">До 500 ₽</option>
+                        <option value="medium">500 - 1500 ₽</option>
+                        <option value="high">От 1500 ₽</option>
+                    </select>
+                    <select id="sortFilter" class="filter-select">
+                        <option value="default">По умолчанию</option>
+                        <option value="price_asc">Сначала дешевые</option>
+                        <option value="price_desc">Сначала дорогие</option>
+                        <option value="rating_desc">По рейтингу</option>
+                    </select>
+                </div>
+
+                <!-- Сетка игр -->
+                <div class="games-grid" id="catalogGamesGrid">
+                    <!-- Сюда JS подгрузит игры -->
+                    <div class="loading">Загрузка игр...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модальное окно с деталями игры -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modalBody">
+                <!-- Сюда JS подгрузит детали игры -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 GameHub. Курсовая работа.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="catalog.js"></script>
+</body>
+</html>

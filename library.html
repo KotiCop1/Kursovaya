@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя библиотека - GameHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🎮 GameHub</h1>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="library.html" class="nav-link active">Моя библиотека</a>
+                <a href="auth.html" class="nav-link" id="authLink">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="library-section">
+            <div class="container">
+                <h2 class="section-title">Моя библиотека</h2>
+                
+                <!-- Переключатель между библиотекой и вишлистом -->
+                <div class="library-tabs">
+                    <button class="tab-btn active" data-tab="library">Библиотека</button>
+                    <button class="tab-btn" data-tab="wishlist">Вишлист</button>
+                </div>
+
+                <!-- Контент библиотеки -->
+                <div id="libraryContent" class="tab-content active">
+                    <div class="games-grid" id="libraryGamesGrid">
+                        <div class="loading">Загрузка...</div>
+                    </div>
+                </div>
+
+                <!-- Контент вишлиста -->
+                <div id="wishlistContent" class="tab-content">
+                    <div class="games-grid" id="wishlistGamesGrid">
+                        <div class="loading">Загрузка...</div>
+                    </div>
+                </div>
+
+                <!-- Сообщение для неавторизованных -->
+                <div id="authRequired" class="auth-required" style="display: none;">
+                    <h3>Требуется авторизация</h3>
+                    <p>Войдите в аккаунт, чтобы просматривать свою библиотеку</p>
+                    <a href="auth.html" class="btn btn-primary">Войти</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 GameHub. Курсовая работа.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="library.js"></script>
+</body>
+</html>

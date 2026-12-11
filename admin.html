@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - GameHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🎮 GameHub</h1>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="catalog.html" class="nav-link">Каталог</a>
+                <a href="library.html" class="nav-link">Моя библиотека</a>
+                <a href="admin.html" class="nav-link active">Админка</a>
+                <a href="auth.html" class="nav-link" id="authLink">Войти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="admin-section">
+            <div class="container">
+                <h2 class="section-title">Админ-панель</h2>
+                
+                <!-- Сообщение для не-админов -->
+                <div id="accessDenied" class="auth-required" style="display: none;">
+                    <h3>Доступ запрещен</h3>
+                    <p>У вас нет прав администратора для управления каталогом.</p>
+                    <a href="index.html" class="btn btn-primary">На главную</a>
+                </div>
+
+                <!-- Контент для админа -->
+                <div id="adminContent" style="display: none;">
+                    
+                    <!-- Форма добавления/редактирования -->
+                    <div class="admin-form-container">
+                        <h3 id="formTitle">Добавить новую игру</h3>
+                        <form id="gameForm">
+                            <input type="hidden" id="editGameId">
+                            
+                            <div class="form-group">
+                                <label for="gameTitle">Название игры *</label>
+                                <input type="text" id="gameTitle" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="gameGenre">Жанр *</label>
+                                    <select id="gameGenre" required>
+                                        <option value="action">Экшен</option>
+                                        <option value="rpg">RPG</option>
+                                        <option value="strategy">Стратегия</option>
+                                        <option value="indie">Инди</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="gameRating">Рейтинг (1-10) *</label>
+                                    <input type="number" id="gameRating" min="1" max="10" step="0.1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="gameYear">Год выпуска *</label>
+                                    <input type="number" id="gameYear" min="1990" max="2030" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="gamePrice">Цена (₽) *</label>
+                                    <input type="number" id="gamePrice" min="0" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gameImage">Ссылка на обложку (URL) *</label>
+                                <input type="url" id="gameImage" placeholder="https://..." required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gameDesc">Описание *</label>
+                                <textarea id="gameDesc" rows="4" required></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="linkGgsell">Ссылка на GGSell</label>
+                                    <input type="url" id="linkGgsell" placeholder="https://ggsell.com/...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="linkPlayerok">Ссылка на Playerok</label>
+                                    <input type="url" id="linkPlayerok" placeholder="https://playerok.com/...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="linkFunpay">Ссылка на FunPay</label>
+                                    <input type="url" id="linkFunpay" placeholder="https://funpay.com/...">
+                                </div>
+                            </div>
+
+                            <div class="admin-form-actions">
+                                <button type="submit" class="btn btn-primary" id="submitBtn">Добавить игру</button>
+                                <button type="button" class="btn btn-secondary" id="cancelBtn" style="display: none;">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Список существующих игр -->
+                    <div class="admin-games-list">
+                        <h3>Управление каталогом</h3>
+                        <div id="adminGamesGrid" class="games-grid">
+                            <div class="loading">Загрузка списка игр...</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 GameHub. Курсовая работа.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
