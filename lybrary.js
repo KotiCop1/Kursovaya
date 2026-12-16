@@ -19,9 +19,11 @@ tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
         
+        // Убираем активный класс со всех кнопок и контента
         tabButtons.forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         
+        // Добавляем активный класс на выбранную вкладку
         btn.classList.add('active');
         if (tab === 'library') {
             libraryContent.classList.add('active');
@@ -34,19 +36,30 @@ tabButtons.forEach(btn => {
 // ===== ОТСЛЕЖИВАНИЕ АВТОРИЗАЦИИ =====
 onAuthStateChanged(auth, async (user) => {
     if (user) {
+        // Пользователь авторизован
         authRequired.style.display = 'none';
-        libraryContent.style.display = 'block';
-        wishlistContent.style.display = 'block';
         
+        // ВАЖНО: НЕ трогаем style.display у табов!
+        // Только сбрасываем инлайн-стили (если они были) и управляем классами
+        libraryContent.style.display = '';
+        wishlistContent.style.display = '';
+        
+        // По умолчанию активен таб "Библиотека"
         libraryContent.classList.add('active');
         wishlistContent.classList.remove('active');
         
+        // Загружаем данные
         await loadUserLibrary(user.uid);
         await loadUserWishlist(user.uid);
     } else {
+        // Пользователь не авторизован
         authRequired.style.display = 'block';
-        libraryContent.style.display = 'none';
-        wishlistContent.style.display = 'none';
+        
+        // Сбрасываем инлайн-стили
+        libraryContent.style.display = '';
+        wishlistContent.style.display = '';
+        
+        // Убираем классы активности
         libraryContent.classList.remove('active');
         wishlistContent.classList.remove('active');
     }
@@ -55,14 +68,12 @@ onAuthStateChanged(auth, async (user) => {
 // ===== ЗАГРУЗКА БИБЛИОТЕКИ =====
 async function loadUserLibrary(userId) {
     try {
-        // ИСПРАВЛЕНИЕ 1: Убрали второй where, чтобы не требовался составной индекс
         const q = query(
             collection(db, 'user_libraries'),
             where('userId', '==', userId)
         );
         const querySnapshot = await getDocs(q);
         
-        // ИСПРАВЛЕНИЕ 2: Фильтруем по status в JavaScript, а не в запросе
         const libraryDocs = querySnapshot.docs.filter(doc => doc.data().status === 'library');
         
         if (libraryDocs.length === 0) {
@@ -73,8 +84,6 @@ async function loadUserLibrary(userId) {
         const games = [];
         for (const docSnap of libraryDocs) {
             const data = docSnap.data();
-            
-            // ИСПРАВЛЕНИЕ 3: Используем documentId() вместо устаревшего __name__
             const gameQuery = query(
                 collection(db, 'games'),
                 where(documentId(), '==', data.gameId)
@@ -118,7 +127,6 @@ async function loadUserWishlist(userId) {
         const games = [];
         for (const docSnap of wishlistDocs) {
             const data = docSnap.data();
-            
             const gameQuery = query(
                 collection(db, 'games'),
                 where(documentId(), '==', data.gameId)
