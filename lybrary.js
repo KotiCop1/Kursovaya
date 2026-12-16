@@ -1,140 +1,195 @@
 // library.js
-// Логика страницы "Моя библиотека": загрузка user_libraries + игр, вкладки, удаление
+// Логика личной библиотеки и вишлиста пользователя
 
 import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {
-    collection, getDocs, query, where, deleteDoc, doc
+import { 
+    collection, query, where, getDocs, deleteDoc, doc, documentId 
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const libraryGamesGrid = document.getElementById('libraryGamesGrid');
 const wishlistGamesGrid = document.getElementById('wishlistGamesGrid');
-const authRequired = document.getElementById('authRequired');
-const libraryTabs = document.querySelector('.library-tabs');
 const libraryContent = document.getElementById('libraryContent');
 const wishlistContent = document.getElementById('wishlistContent');
+const authRequired = document.getElementById('authRequired');
+const tabButtons = document.querySelectorAll('.tab-btn');
 
-let allGames = [];
-let userLibrary = [];
+// ===== ПЕРЕКЛЮЧЕНИЕ ТАБОВ =====
+tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        
+        tabButtons.forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        if (tab === 'library') {
+            libraryContent.classList.add('active');
+        } else {
+            wishlistContent.classList.add('active');
+        }
+    });
+});
 
-// ===== АВТОРИЗАЦИЯ =====
+// ===== ОТСЛЕЖИВАНИЕ АВТОРИЗАЦИИ =====
 onAuthStateChanged(auth, async (user) => {
     if (user) {
         authRequired.style.display = 'none';
-        libraryTabs.style.display = 'flex';
-        // по умолчанию показываем вкладку "Библиотека"
+        libraryContent.style.display = 'block';
+        wishlistContent.style.display = 'block';
+        
         libraryContent.classList.add('active');
         wishlistContent.classList.remove('active');
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelector('.tab-btn[data-tab="library"]').classList.add('active');
+        
         await loadUserLibrary(user.uid);
+        await loadUserWishlist(user.uid);
     } else {
         authRequired.style.display = 'block';
-        libraryTabs.style.display = 'none';
+        libraryContent.style.display = 'none';
+        wishlistContent.style.display = 'none';
         libraryContent.classList.remove('active');
         wishlistContent.classList.remove('active');
     }
 });
 
-// ===== ЗАГРУЗКА =====
-async function loadUserLibrary(uid) {
+// ===== ЗАГРУЗКА БИБЛИОТЕКИ =====
+async function loadUserLibrary(userId) {
     try {
-        // Все игры
-        const gamesSnap = await getDocs(collection(db, 'games'));
-        allGames = [];
-        gamesSnap.forEach(d => allGames.push({ id: d.id, ...d.data() }));
-
-        // Библиотека пользователя
-        const libQuery = query(collection(db, 'user_libraries'), where('userId', '==', uid));
-        const libSnap = await getDocs(libQuery);
-        userLibrary = [];
-        libSnap.forEach(d => userLibrary.push({ id: d.id, ...d.data() }));
-
-        renderLibrary();
-        renderWishlist();
+        // ИСПРАВЛЕНИЕ 1: Убрали второй where, чтобы не требовался составной индекс
+        const q = query(
+            collection(db, 'user_libraries'),
+            where('userId', '==', userId)
+        );
+        const querySnapshot = await getDocs(q);
+        
+        // ИСПРАВЛЕНИЕ 2: Фильтруем по status в JavaScript, а не в запросе
+        const libraryDocs = querySnapshot.docs.filter(doc => doc.data().status === 'library');
+        
+        if (libraryDocs.length === 0) {
+            libraryGamesGrid.innerHTML = '<div class="empty-state">Ваша библиотека пуста. Добавьте игры из каталога!</div>';
+            return;
+        }
+        
+        const games = [];
+        for (const docSnap of libraryDocs) {
+            const data = docSnap.data();
+            
+            // ИСПРАВЛЕНИЕ 3: Используем documentId() вместо устаревшего __name__
+            const gameQuery = query(
+                collection(db, 'games'),
+                where(documentId(), '==', data.gameId)
+            );
+            const gameDoc = await getDocs(gameQuery);
+            
+            if (!gameDoc.empty) {
+                const gameData = gameDoc.docs[0].data();
+                games.push({
+                    libraryId: docSnap.id,
+                    gameId: data.gameId,
+                    ...gameData
+                });
+            }
+        }
+        
+        renderGames(games, libraryGamesGrid, 'library');
+        
     } catch (error) {
         console.error('Ошибка загрузки библиотеки:', error);
-        libraryGamesGrid.innerHTML = '<div class="empty-state">Ошибка загрузки</div>';
+        libraryGamesGrid.innerHTML = '<div class="empty-state">Ошибка загрузки. Проверьте консоль (F12).</div>';
     }
 }
 
-// ===== ОТРИСОВКА =====
-function renderLibrary() {
-    const items = userLibrary.filter(i => i.status === 'library');
-    renderGrid(libraryGamesGrid, items, 'Библиотека пуста. Добавьте игры из каталога.');
+// ===== ЗАГРУЗКА ВИШЛИСТА =====
+async function loadUserWishlist(userId) {
+    try {
+        const q = query(
+            collection(db, 'user_libraries'),
+            where('userId', '==', userId)
+        );
+        const querySnapshot = await getDocs(q);
+        
+        const wishlistDocs = querySnapshot.docs.filter(doc => doc.data().status === 'wishlist');
+        
+        if (wishlistDocs.length === 0) {
+            wishlistGamesGrid.innerHTML = '<div class="empty-state">Ваш вишлист пуст. Добавьте игры, которые хотите купить!</div>';
+            return;
+        }
+        
+        const games = [];
+        for (const docSnap of wishlistDocs) {
+            const data = docSnap.data();
+            
+            const gameQuery = query(
+                collection(db, 'games'),
+                where(documentId(), '==', data.gameId)
+            );
+            const gameDoc = await getDocs(gameQuery);
+            
+            if (!gameDoc.empty) {
+                const gameData = gameDoc.docs[0].data();
+                games.push({
+                    libraryId: docSnap.id,
+                    gameId: data.gameId,
+                    ...gameData
+                });
+            }
+        }
+        
+        renderGames(games, wishlistGamesGrid, 'wishlist');
+        
+    } catch (error) {
+        console.error('Ошибка загрузки вишлиста:', error);
+        wishlistGamesGrid.innerHTML = '<div class="empty-state">Ошибка загрузки. Проверьте консоль (F12).</div>';
+    }
 }
 
-function renderWishlist() {
-    const items = userLibrary.filter(i => i.status === 'wishlist');
-    renderGrid(wishlistGamesGrid, items, 'Вишлист пуст. Добавьте игры, которые хотите купить.');
-}
-
-function renderGrid(container, items, emptyText) {
+// ===== ОТРИСОВКА ИГР =====
+function renderGames(games, container, type) {
     container.innerHTML = '';
-    if (items.length === 0) {
-        container.innerHTML = `<div class="empty-state">${emptyText}</div>`;
-        return;
-    }
-    items.forEach(item => {
-        const game = allGames.find(g => g.id === item.gameId);
-        if (!game) return; // игра удалена из каталога — пропускаем
+    
+    games.forEach(game => {
         const card = document.createElement('div');
         card.className = 'game-card';
+        
         card.innerHTML = `
-            <img src="${game.imageUrl || 'https://via.placeholder.com/300x200?text=No+Image'}"
-                 alt="${game.title}" class="game-card-image"
+            <img src="${game.imageUrl || 'https://via.placeholder.com/300x200?text=No+Image'}" 
+                 alt="${game.title}" 
+                 class="game-card-image"
                  onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
             <div class="game-card-body">
                 <h3 class="game-card-title">${game.title}</h3>
                 <span class="game-card-genre">${game.genre || 'Без жанра'}</span>
                 <span class="game-card-rating">⭐ ${game.rating || 'N/A'}/10</span>
-                <button class="btn btn-danger btn-small remove-btn" data-id="${item.id}">Удалить</button>
+                <div class="game-card-actions">
+                    <button class="btn btn-danger btn-small remove-btn" data-library-id="${game.libraryId}">Удалить</button>
+                </div>
             </div>
         `;
+        
+        const removeBtn = card.querySelector('.remove-btn');
+        removeBtn.addEventListener('click', async () => {
+            if (confirm('Удалить игру из ' + (type === 'library' ? 'библиотеки?' : 'вишлиста?'))) {
+                await removeGameFromUser(game.libraryId, type);
+            }
+        });
+        
         container.appendChild(card);
     });
-
-    container.querySelectorAll('.remove-btn').forEach(btn => {
-        btn.addEventListener('click', () => removeFromLibrary(btn.dataset.id));
-    });
 }
 
-// ===== УДАЛЕНИЕ ИЗ БИБЛИОТЕКИ =====
-async function removeFromLibrary(recordId) {
-    if (!confirm('Удалить эту игру из библиотеки?')) return;
+// ===== УДАЛЕНИЕ ИГРЫ =====
+async function removeGameFromUser(libraryId, type) {
     try {
-        await deleteDoc(doc(db, 'user_libraries', recordId));
-        userLibrary = userLibrary.filter(i => i.id !== recordId);
-        renderLibrary();
-        renderWishlist();
-        showToast('Удалено', 'success');
+        await deleteDoc(doc(db, 'user_libraries', libraryId));
+        
+        const user = auth.currentUser;
+        if (type === 'library') {
+            await loadUserLibrary(user.uid);
+        } else {
+            await loadUserWishlist(user.uid);
+        }
     } catch (error) {
         console.error('Ошибка удаления:', error);
-        showToast('Ошибка удаления', 'error');
+        alert('Ошибка при удалении');
     }
-}
-
-// ===== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК =====
-document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab + 'Content').classList.add('active');
-    });
-});
-
-// ===== ТОСТ =====
-function showToast(message, type = 'success') {
-    let toast = document.getElementById('globalToast');
-    if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'globalToast';
-        document.body.appendChild(toast);
-    }
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
-    requestAnimationFrame(() => toast.classList.add('show'));
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => toast.classList.remove('show'), 3000);
 }
